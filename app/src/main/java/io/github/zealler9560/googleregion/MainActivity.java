@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
         subLp.topMargin = dp(6);
         card.addView(sub, subLp);
 
-        TextView kill = text("一键强停谷歌应用（改完配置点这里生效）", 14, theme.accent, true);
+        TextView kill = text("一键强停目标应用（改完配置点这里生效）", 14, theme.accent, true);
         kill.setPadding(dp(4), dp(10), dp(4), dp(2));
         kill.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -664,7 +664,7 @@ public class MainActivity extends Activity {
 
     private View noteView() {
         TextView note = text("说明：本模块只伪装应用读到的区域信号（SIM/网络国家、运营商、语言、时区、WiFi），"
-                + "不改变 IP 出口，IP 请配合代理使用。切换国家/运营商后：强停对应的谷歌应用；"
+                + "不改变 IP 出口，IP 请配合代理使用。切换国家/运营商后：强停对应的目标应用；"
                 + "Play 商店还需清一次缓存才生效。\n"
                 + "WiFi 伪装默认开启：目标应用读到的连接信息与附近热点列表都会换成所选地区的"
                 + "家用路由器参数，且保证 WifiInfo 不为 null——其他模块（如位置模拟）把 WiFi "
@@ -806,7 +806,9 @@ public class MainActivity extends Activity {
                 "com.google.android.apps.bard", "com.google.android.youtube",
                 "com.google.android.gm", "com.google.android.apps.maps",
                 "com.android.chrome", "com.google.android.gms",
-                "com.google.android.apps.docs", "com.google.android.apps.photos"};
+                "com.google.android.apps.docs", "com.google.android.apps.photos",
+                "com.instagram.android", "com.facebook.katana",
+                "com.twitter.android", "com.instagram.barcelona"};
         Toast.makeText(this, "正在强停…", Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override
@@ -827,7 +829,7 @@ public class MainActivity extends Activity {
                     @Override
                     public void run() {
                         Toast.makeText(MainActivity.this, done
-                                        ? "已强停谷歌应用，重新打开即按新配置生效"
+                                        ? "已强停目标应用，重新打开即按新配置生效"
                                         : "强停失败：需要 root 授权（KernelSU 里给本应用授权）",
                                 Toast.LENGTH_LONG).show();
                     }
@@ -946,6 +948,10 @@ public class MainActivity extends Activity {
             {"Google 地图", "com.google.android.apps.maps"},
             {"Chrome", "com.android.chrome"},
             {"Google Play 服务", "com.google.android.gms"},
+            {"Instagram", "com.instagram.android"},
+            {"Facebook", "com.facebook.katana"},
+            {"Twitter (X)", "com.twitter.android"},
+            {"Threads", "com.instagram.barcelona"},
     };
 
     private View appProfilesCard(final RegionConfig.Resolved cfg) {
