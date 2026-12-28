@@ -31,5 +31,9 @@
         <item>com.android.chrome</item>
         <item>com.google.android.play.games</item>
         <item>com.google.android.videos</item>
+        <item>com.instagram.android</item>
+        <item>com.facebook.katana</item>
+        <item>com.twitter.android</item>
+        <item>com.instagram.barcelona</item>
     </string-array>
 </resources>
