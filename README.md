@@ -1,6 +1,8 @@
 # 谷歌区域伪装（GoogleRegionSpoof）
 
-一个 LSPosed 模块，把**谷歌应用读到的客户端区域信号**伪装成选定的目标地区：
+一个 LSPosed 模块，把**谷歌应用及 Instagram、Facebook、X、Threads 读到的客户端区域信号**伪装成选定的目标地区：
+
+本 Fork 在保留原版功能的基础上增加四个社交应用的 Hook 白名单、推荐作用域、一键强停和独立地区配置。新增应用的实际兼容性仍待实机验证。
 SIM/网络国家码、运营商（MCC+MNC 与名称）、语言（Locale）、时区、Resources 配置的 locale、
 `gsm.*` 系统属性、WiFi 连接信息，以及可选的 GPS 坐标。
 
@@ -99,7 +101,7 @@ SIM/网络国家码、运营商（MCC+MNC 与名称）、语言（Locale）、�
   取该国第一家、城市取首都、时区跟随，开关与伪装语言仍用全局。
 - **伪装时区可独立选择**：默认跟随城市，也可手动选任意时区（可搜索），与 GPS 城市解耦。
 - **自定义运营商**：手动填名称与 MCC+MNC（如 Rakuten Mobile 44011）。
-- **一键强停谷歌应用**（主页状态卡，需 root 授权）：改完配置点一下生效。
+- **一键强停目标应用**（主页状态卡，需 root 授权）：改完配置点一下生效。
 - 语言选择器加搜索；「当前伪装值」面板语言行修正为实际生效语言；
   设置-关于加 GitHub 仓库与 Releases 链接，版本号改为动态读取（旧版写死）。
 
@@ -235,7 +237,7 @@ v1.0 的旧配置（preset_id）首次打开会自动迁移。
 
 配置读取失败（文件不可读等）时自动回退默认（美国 / T-Mobile），不会不伪装、更不会崩溃。
 
-## 推荐作用域（v1.3 起补全，共 26 个）
+## 推荐作用域（本 Fork 共 30 个）
 
 - `com.google.android.gms`（Google Play 服务）
 - `com.android.vending`（Play 商店）
@@ -263,15 +265,18 @@ v1.0 的旧配置（preset_id）首次打开会自动迁移。
 - `com.android.chrome`（Chrome）
 - `com.google.android.play.games`（Play 游戏）
 - `com.google.android.videos`（Google TV）
+- `com.instagram.android`（Instagram）
+- `com.facebook.katana`（Facebook）
+- `com.twitter.android`（Twitter / X）
+- `com.instagram.barcelona`（Threads）
 
-名单之外也行：v1.3 起模块内部不再写死包名，以 LSPosed 里的勾选为总闸——
-任何谷歌系应用（`com.google.*` 包名，以及 Play 商店、Chrome）手动补勾即生效。
+名单之外的谷歌系应用（`com.google.*`）仍可手动补勾。本 Fork 额外允许上述四个社交应用；其他非谷歌应用不在内部白名单内。LSPosed 勾选是必要条件。
 
 ## 使用方法
 
-1. 安装 APK，在 LSPosed 中启用本模块，确认作用域勾选了上面的谷歌应用；
+1. 安装 APK，在 LSPosed 中启用本模块，确认作用域勾选了需要伪装的上述应用；
 2. 打开「谷歌区域伪装」，先选国家、再选运营商（点选即保存）；
-3. **强停**对应的谷歌应用后重新打开才生效；**Play 商店还需到系统设置里清一次它的缓存**，
+3. **强停**对应的目标应用后重新打开才生效；**Play 商店还需到系统设置里清一次它的缓存**，
    否则商店首页地区可能不变；
 4. IP 出口请用代理切到同一地区，与客户端信号保持一致；
 5. WiFi 伪装默认开、语言伪装默认开（主页均有开关；语言关掉则界面保持系统语言，Gemini 恒豁免语言伪装防黑屏）；GPS 伪装默认关。**风险提示**：在 GMS 这类系统级应用里伪装 GPS，可能让依赖定位的
