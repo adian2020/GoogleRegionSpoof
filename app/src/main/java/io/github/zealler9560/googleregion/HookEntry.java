@@ -52,26 +52,13 @@ public class HookEntry implements IXposedHookLoadPackage {
             return;
         }
         final RegionConfig.Resolved cfg = loadConfig(lpparam.packageName);
-        final ClassLoader cl = lpparam.classLoader;
-        if (!configReadable) {
-            XposedBridge.log("GoogleRegionSpoof config unavailable pkg=" + lpparam.packageName
-                    + "; trying provider before installing hooks");
-            hookDeferredConfig(lpparam, cl);
-            return;
-        }
-        installHooks(lpparam, cl, cfg, "XSharedPreferences");
-    }
-
-    private void installHooks(XC_LoadPackage.LoadPackageParam lpparam, ClassLoader cl,
-                              RegionConfig.Resolved cfg, String source) {
         XposedBridge.log("GoogleRegionSpoof loaded pkg=" + lpparam.packageName
                 + " proc=" + lpparam.processName
-                + " configSource=" + source
                 + " localeEnabled=" + cfg.localeEnabled
                 + " locale=" + cfg.effectiveLocaleTag()
-                + " tz=" + cfg.timeZoneId
-                + " gpsEnabled=" + cfg.gpsEnabled
-                + " wifiEnabled=" + cfg.wifiEnabled);
+                + " tz=" + cfg.timeZoneId);
+        ClassLoader cl = lpparam.classLoader;
+
         hookTelephony(cl, cfg);
         hookSubscriptionInfo(cl, cfg);
         if (cfg.localeEnabled && isLocaleExempt(lpparam.packageName)) {
@@ -84,7 +71,7 @@ public class HookEntry implements IXposedHookLoadPackage {
             hookPinSpoofLocale(cl, cfg);
         } else if (cfg.localeEnabled) {
             hookLocaleAndConfiguration(cl, cfg);
-        } else {
+        } else if (configReadable) {
             // 语言伪装关时以最高优先级把语言读数钉回系统语言，
             // 防其他同作用域模块（如 Shadow）改语言造成读数不一致
             // → Recreate 死循环或界面被强制成英文。
@@ -92,6 +79,11 @@ public class HookEntry implements IXposedHookLoadPackage {
         }
         if (cfg.timezoneEnabled) {
             hookTimeZone(cfg);
+        }
+        if (!configReadable) {
+            // v2.3：shared_prefs 读不到时，Application.attach 后经
+            // ConfigProvider 拿真实配置，再补装语言/时区 hook。
+            hookDeferredConfig(lpparam, cl);
         }
         hookSystemProperties(cl, cfg);
         boolean purifyGms = cfg.envPurifyEnabled
@@ -166,13 +158,24 @@ public class HookEntry implements IXposedHookLoadPackage {
                             }
                             cursor.close();
                         }
-                        if (!map.containsKey(RegionConfig.KEY_COUNTRY)) {
-                            XposedBridge.log("GoogleRegionSpoof provider config unavailable pkg="
-                                    + lpparam.packageName + "; hooks not installed");
+                        if (map.isEmpty()) {
                             return;
                         }
-                        RegionConfig.Resolved real = resolveFromMap(lpparam.packageName, map);
-                        installHooks(lpparam, cl, real, "ContentProvider");
+                        RegionConfig.Resolved real = resolveFromMap(
+                                lpparam.packageName, map);
+                        XposedBridge.log("GoogleRegionSpoof deferred cfg pkg="
+                                + lpparam.packageName
+                                + " localeEnabled=" + real.localeEnabled
+                                + " locale=" + real.effectiveLocaleTag());
+                        if (real.localeEnabled
+                                && isLocaleExempt(lpparam.packageName)) {
+                            hookPinSpoofLocale(cl, real);
+                        } else if (real.localeEnabled) {
+                            hookLocaleAndConfiguration(cl, real);
+                        }
+                        if (real.timezoneEnabled) {
+                            hookTimeZone(real);
+                        }
                     } catch (Throwable t) {
                         XposedBridge.log("GoogleRegionSpoof deferred cfg failed: " + t);
                     }
@@ -228,7 +231,6 @@ public class HookEntry implements IXposedHookLoadPackage {
 
     /** 读设置界面保存的配置（分开的键）；任何失败逐项回退默认（美国/T-Mobile）。 */
     private RegionConfig.Resolved loadConfig(String pkg) {
-        configReadable = false;
         try {
             XSharedPreferences prefs = new XSharedPreferences(
                     MODULE_PACKAGE, RegionConfig.PREFS_NAME);
@@ -240,12 +242,12 @@ public class HookEntry implements IXposedHookLoadPackage {
             if (prefs.getAll() == null || prefs.getAll().isEmpty()) {
                 return RegionConfig.defaults();
             }
+            configReadable = true;
             // v1.0 迁移：只有旧 preset_id 时用它当国家
             String country = prefs.getString(RegionConfig.KEY_COUNTRY, null);
             if (country == null) {
                 country = prefs.getString(RegionConfig.KEY_LEGACY_PRESET_ID, "us");
             }
-            configReadable = true;
             // 按应用独立地区（v1.8）：该包设了独立国家时，国家/运营商/城市/时区
             // 按独立国家走（运营商取该国第一家、城市取首都、时区跟随），
             // 开关与伪装语言仍用全局。
@@ -279,8 +281,6 @@ public class HookEntry implements IXposedHookLoadPackage {
                     prefs.getString(RegionConfig.KEY_WIFI_BRAND, ""),
                     prefs.getString(RegionConfig.KEY_WIFI_SSID, ""));
         } catch (Throwable t) {
-            configReadable = false;
-            XposedBridge.log("GoogleRegionSpoof preferences read failed pkg=" + pkg + ": " + t);
             return RegionConfig.defaults();
         }
     }
