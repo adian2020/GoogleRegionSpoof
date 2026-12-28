@@ -33,14 +33,24 @@ public final class Prefs {
         RegionData.Country c = RegionData.byId(countryId);
         RegionData.Carrier carrier = c.carriers[0];
         RegionData.City city = c.cities[0];
+        if (legacy == null && "us".equals(c.id)) {
+            for (RegionData.City candidate : c.cities) {
+                if ("洛杉矶".equals(candidate.name)) {
+                    city = candidate;
+                    break;
+                }
+            }
+        }
         sp.edit()
                 .putString(RegionConfig.KEY_COUNTRY, c.id)
                 .putString(RegionConfig.KEY_CARRIER_NUMERIC, carrier.numeric)
                 .putString(RegionConfig.KEY_CARRIER_NAME, carrier.name)
-                .putBoolean(RegionConfig.KEY_GPS_ENABLED, false)
+                .putBoolean(RegionConfig.KEY_GPS_ENABLED, legacy == null)
                 .putBoolean(RegionConfig.KEY_WIFI_ENABLED, true)
                 .putBoolean(RegionConfig.KEY_LOCALE_ENABLED, true)
                 .putBoolean(RegionConfig.KEY_TIMEZONE_ENABLED, true)
+                .putString(RegionConfig.KEY_TIMEZONE_ID,
+                        legacy == null && "us".equals(c.id) ? "America/Los_Angeles" : "")
                 .putBoolean(RegionConfig.KEY_ENV_PURIFY_ENABLED, false)
                 .putString(RegionConfig.KEY_GPS_CITY, city.name)
                 .putString(RegionConfig.KEY_GPS_LAT, String.valueOf(city.lat))
