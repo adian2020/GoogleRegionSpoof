@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">谷歌区域伪装</string>
-    <string name="xposed_description">伪装谷歌应用读到的区域信号：SIM/网络国家、运营商、语言、时区、WiFi、可选 GPS（不含 IP）</string>
+    <string name="xposed_description">伪装谷歌及 Instagram、Facebook、X、Threads 应用读到的区域信号：SIM/网络国家、运营商、语言、时区、WiFi、可选 GPS（不含 IP）</string>
 
-    <!-- LSPosed 推荐作用域：谷歌全家桶（v1.3 补全） -->
+    <!-- LSPosed 推荐作用域：谷歌全家桶及四个社交应用 -->
     <string-array name="xposed_scope">
         <item>com.google.android.gms</item>
         <item>com.android.vending</item>
