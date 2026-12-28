@@ -121,7 +121,10 @@ public class HookEntry implements IXposedHookLoadPackage {
         return pkg.startsWith("com.google.")
                 || "com.android.vending".equals(pkg)
                 || "com.android.chrome".equals(pkg)
-                || "com.instagram.android".equals(pkg);
+                || "com.instagram.android".equals(pkg)
+                || "com.facebook.katana".equals(pkg)
+                || "com.twitter.android".equals(pkg)
+                || "com.instagram.barcelona".equals(pkg);
     }
 
 
