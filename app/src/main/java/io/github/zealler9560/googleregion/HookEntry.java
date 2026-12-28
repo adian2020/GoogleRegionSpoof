@@ -120,7 +120,8 @@ public class HookEntry implements IXposedHookLoadPackage {
         // 不再被写死的名单挡住（v1.2 及以前勾了也不生效的根源）。
         return pkg.startsWith("com.google.")
                 || "com.android.vending".equals(pkg)
-                || "com.android.chrome".equals(pkg);
+                || "com.android.chrome".equals(pkg)
+                || "com.instagram.android".equals(pkg);
     }
 
 
